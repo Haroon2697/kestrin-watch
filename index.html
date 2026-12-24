@@ -1,0 +1,349 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body>
+<title>Kestrin Nine watch</title>
+<meta name="claude:search" content="Concept product website for a fictional mechanical watch, the Kestrin Nine. A live 3D watch shows your local time, comes apart as you scroll, turns over, glows in the dark and changes dial colour.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* One fixed 3D watch; the page scrolls past it, each chapter has its own ground colour. */
+:root{--blue:#1b35d8;--ink:#ffffff;--signal:#ff5a1f;--display:"Anybody","Arial Black",sans-serif;--body:"Manrope",system-ui,sans-serif;color-scheme:dark}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--blue);color:var(--ink);font:500 17px/1.6 var(--body);overflow-x:hidden}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;pointer-events:none}
+.word{position:absolute;z-index:0;left:0;right:0;top:0;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.word span{font-family:var(--display);font-weight:900;font-stretch:150%;font-size:13.2vw;letter-spacing:-.02em;line-height:1;white-space:nowrap;will-change:transform}
+header{position:fixed;z-index:3;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:center;padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px));transition:color .4s}
+header b{font:800 18px var(--display);font-stretch:130%}
+header a{color:inherit;text-decoration:none;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:8px 18px;font-size:14px;white-space:nowrap;transition:background .25s,color .25s}
+header a:hover{background:var(--signal);border-color:var(--signal);color:#111}
+main{position:relative;z-index:2}
+section{min-height:100vh;min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:90px max(6vw,20px);position:relative}
+h1,h2{font-family:var(--display);font-stretch:118%;font-weight:750;line-height:1.02;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance}
+h1{font-size:clamp(28px,3.2vw,50px)}
+h2{font-size:clamp(30px,3.9vw,64px)}
+#apart h2{font-size:clamp(28px,3vw,48px)}
+p{margin:0;max-width:40ch}
+.col{max-width:min(500px,100%)}
+.right{align-items:flex-end}
+#hero{justify-content:flex-end;padding-bottom:6vh;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;align-content:flex-end}
+#hero h1{max-width:13ch;margin:0}
+#clock{text-align:right;margin-left:auto}
+#clock strong{display:block;font:700 clamp(28px,3.4vw,52px) var(--display);font-variant-numeric:tabular-nums}
+#glide,#heart{color:#fff}
+#apart{color:#0d1230;justify-content:space-between;text-align:center;align-items:center;min-height:170vh;padding-block:0}
+#apart .pin{position:sticky;top:0;height:100vh;height:100svh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:5vh}
+#apart p{margin-inline:auto}
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;color:#0d1230}
+#labels div{position:absolute;left:0;top:0;font:700 13px var(--body);white-space:nowrap;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+#labels div::after{content:"";width:1px;height:var(--l,40px);background:currentColor}
+#labels div.down{flex-direction:column-reverse;transform:translate(-50%,0)}
+#heart{min-height:120vh}
+#night{color:#c9ffdc}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 14px}
+.swatches button{width:52px;height:52px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--ring,#fff);cursor:pointer;background:var(--c);padding:0;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.swatches button:hover{transform:scale(1.12)}
+.swatches button:active{transform:scale(.94)}
+.swatches button[aria-pressed="true"]{border-color:currentColor}
+button:focus-visible,a:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+#dials{touch-action:pan-y;cursor:grab;user-select:none}
+#dials:active{cursor:grabbing}
+footer{position:relative;z-index:2;background:#0b0d14;color:#fff;padding:12vh max(6vw,20px) 40px}
+dl{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;margin:40px 0 60px;max-width:900px}
+dt,dd{margin:0;padding:16px 0;border-top:1px solid #ffffff2e}
+dt{color:#9aa0b8}
+footer small{color:#9aa0b8;font-size:14px}
+#nogl{display:none;position:relative;z-index:2;text-align:center;padding:20px}
+@media (max-width:800px){
+ body{font-size:15.5px}
+ .word{align-items:flex-start;padding-top:17svh;box-sizing:border-box}
+ section{justify-content:flex-end;padding-bottom:6svh}
+ .right{align-items:flex-start}
+ #apart{padding-bottom:0}
+ section h1,section h2,section p,#clock{text-shadow:0 1px 14px #0006}
+ #apart h2,#apart p{text-shadow:none}
+ #labels{display:none}
+ #heart{min-height:100svh}
+}
+</style>
+
+<canvas id="gl" role="img" aria-label="Three dimensional model of the Kestrin Nine watch showing your local time"></canvas>
+<div class="word" aria-hidden="true"><span>KESTRIN</span></div>
+<header><b>Kestrin Nine</b><a href="#dials">Choose a dial</a></header>
+<div id="labels" aria-hidden="true"></div>
+
+<main>
+<p id="nogl">Your browser could not start 3D graphics, so the watch model is not shown.</p>
+<section id="hero">
+  <h1>An automatic watch you can take apart with one finger.</h1>
+  <div id="clock"><strong id="time">00:00:00</strong>The watch is set to your time.</div>
+</section>
+
+<section id="glide"><div class="col">
+  <h2>The second hand glides.</h2>
+  <p>The balance wheel beats 28,800 times an hour, so the orange hand moves in eight small steps every second. Your eye reads it as one smooth sweep.</p>
+</div></section>
+
+<section id="apart"><div class="pin">
+  <h2>Keep scrolling and it comes apart.</h2>
+  <p>Crystal, bezel, hands, dial, case, movement, rotor and back. Scroll up and every part returns to its seat.</p>
+</div></section>
+
+<section id="heart" class="right"><div class="col">
+  <h2>Turn it over.</h2>
+  <p>The back is sapphire. The gear train turns, the balance swings, and the rotor winds the spring. Scroll quickly and watch the rotor spin with you.</p>
+</div></section>
+
+<section id="night"><div class="col">
+  <h2>Now switch off the lights.</h2>
+  <p>The hour markers and hands hold a green glow, so you can read the time at 3 a.m. without reaching for your phone.</p>
+</div></section>
+
+<section id="dials"><div class="col">
+  <h2 id="dialname">Cobalt</h2>
+  <p>Pick a dial, then drag sideways to turn the watch in your hand.</p>
+  <div class="swatches" role="group" aria-label="Dial colour"></div>
+</div></section>
+</main>
+
+<footer>
+  <h2>The details</h2>
+  <dl>
+    <dt>Case</dt><dd>40 mm brushed steel, 11 mm thick</dd>
+    <dt>Movement</dt><dd>Automatic, 28,800 beats an hour</dd>
+    <dt>Glass</dt><dd>Sapphire, front and back</dd>
+    <dt>Strap</dt><dd>Black leather with orange stitching</dd>
+  </dl>
+  <small>Kestrin is a concept product made for a design demonstration. It is not for sale.</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), canvas=$('#gl');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clockEl=$('#time');
+const tickClock=()=>clockEl.textContent=new Date().toLocaleTimeString('en-GB');
+tickClock();setInterval(tickClock,250);
+let R;
+try{R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){$('#nogl').style.display='block';canvas.hidden=true;return;}
+const T=THREE;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;
+const scene=new T.Scene(), cam=new T.PerspectiveCamera(28,1,.1,100);cam.position.z=20;
+
+/* studio environment made of soft boxes, for steel reflections */
+const env=new T.Scene();env.background=new T.Color(0x30333c);
+const panel=(w,h,x,y,z,i,c=0xffffff)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
+panel(10,4,0,9,3,4);panel(3,12,-10,1,4,2.6);panel(2,12,10,0,2,3.4);panel(12,2,0,-9,2,1.2,0xbfd0ff);panel(5,5,5,4,10,1.1);panel(8,8,0,0,-11,.8);panel(1,9,-4,0,10,1.6);panel(7,3,2,6,9,1.3,0xfff2dd);
+scene.environment=new T.PMREMGenerator(R).fromScene(env,.03).texture;
+const key=new T.DirectionalLight(0xffffff,1.6);key.position.set(-4,6,8);scene.add(key);
+
+const mats=[];
+const M=(o,C=T.MeshStandardMaterial)=>{const m=new C(o);mats.push(m);return m};
+const steel=M({color:0xd9dde3,metalness:1,roughness:.3});
+const polish=M({color:0xf2f4f7,metalness:1,roughness:.08});
+const brass=M({color:0xf2c878,metalness:.82,roughness:.34});
+const dark=M({color:0x343842,metalness:1,roughness:.42});
+const ruby=M({color:0xd0103a,metalness:.2,roughness:.1});
+const orange=M({color:0xff5a1f,metalness:.3,roughness:.35});
+const leather=M({color:0x15161b,metalness:0,roughness:.62});
+const lume=M({color:0xeaf3ea,roughness:.5,emissive:0x3dff8a,emissiveIntensity:0});
+const glass=M({color:0xffffff,metalness:0,roughness:.03,transparent:true,opacity:.07,depthWrite:false});
+
+const watch=new T.Group(), body=new T.Group();scene.add(watch);watch.add(body);
+const layer=z=>{const g=new T.Group();g.userData.off=z;body.add(g);return g};
+const Lcry=layer(3.5),Lbez=layer(2.65),Lhand=layer(1.8),Ldial=layer(.95),Lcase=layer(0),Lplate=layer(-1),Lgear=layer(-1.75),Lrot=layer(-2.6),Lback=layer(-3.4);
+const add=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+const lathe=pts=>new T.LatheGeometry(pts.map(a=>new T.Vector2(a[0],a[1])),128).rotateX(Math.PI/2);
+const disc=(r,h,s=96)=>new T.CylinderGeometry(r,r,h,s).rotateX(Math.PI/2);
+
+/* case, lugs, crown */
+add(Lcase,lathe([[1.97,-.34],[2.12,-.36],[2.27,-.2],[2.3,.08],[2.2,.24],[1.97,.26],[1.97,-.34]]),steel);
+const lug=new T.Shape();lug.moveTo(-.17,0);lug.lineTo(.17,0);lug.lineTo(.13,1.05);lug.quadraticCurveTo(0,1.2,-.13,1.05);lug.closePath();
+const lugG=new T.ExtrudeGeometry(lug,{depth:.2,bevelEnabled:true,bevelSize:.05,bevelThickness:.06,bevelSegments:3});
+for(const sx of[-1,1])for(const sy of[-1,1]){const o=add(Lcase,lugG,steel,sx*1.17,sy*1.6,-.2);o.scale.y=sy;o.rotation.x=-sy*.22}
+const crown=new T.Group();crown.position.set(2.45,0,-.04);Lcase.add(crown);
+add(crown,new T.CylinderGeometry(.3,.3,.34,40).rotateZ(Math.PI/2),polish);
+for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const o=add(crown,new T.BoxGeometry(.34,.035,.05),steel,0,Math.sin(a)*.3,Math.cos(a)*.3);o.rotation.x=-a}
+add(crown,new T.CylinderGeometry(.13,.13,.04,32).rotateZ(Math.PI/2),orange,.18);
+
+/* strap */
+const strap=new T.Group();Lcase.add(strap);
+for(const s of[1,-1]){
+  const len=3.5,g=new T.BoxGeometry(2.08,len,.2,10,60,1),p=g.attributes.position;
+  const bend=(x,y,z)=>{const d=(y+len/2)/len;return[x*(1-.2*d),s*(2.2+d*len),z-.14-d*d*1.9]};
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const crownZ=.07*(1-Math.pow(x/1.04,2));p.setXYZ(i,...bend(x,p.getY(i),z>0?z+crownZ:z))}
+  if(s<0){const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+2];ix[i+2]=t}}
+  g.computeVertexNormals();add(strap,g,leather);
+  for(const x of[-.85,.85])for(let i=0;i<22;i++){
+    const y=-len/2+.12+i*.155,a=new T.Vector3(...bend(x,y,.14)),b=new T.Vector3(...bend(x,y+.09,.14));
+    const st=add(strap,new T.BoxGeometry(.035,a.distanceTo(b),.03),orange);st.position.copy(a).add(b).multiplyScalar(.5);
+    st.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize())}
+}
+
+/* bezel and glass */
+add(Lbez,lathe([[1.94,.25],[2.2,.25],[2.15,.36],[2.03,.45],[1.96,.43],[1.94,.25]]),polish);
+add(Lcry,disc(1.96,.04),glass,0,0,.43);
+add(Lcry,new T.TorusGeometry(1.95,.018,8,128),polish,0,0,.43);
+
+/* dial */
+const DIALS=[['Cobalt','#1f46e6','#06104f','#1b35d8','#fff'],['Salmon','#ffb093','#c4603f','#e8694a','#1a0b05'],['Pine','#12805a','#022a1d','#0d5a42','#fff'],['Graphite','#4a4f5c','#0b0c10','#23262f','#fff']];
+let dialIx=0;
+const dc=document.createElement('canvas');dc.width=dc.height=1024;
+const tex=new T.CanvasTexture(dc);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
+function paint(){
+  const x=dc.getContext('2d'),[,a,b]=DIALS[dialIx];
+  const g=x.createRadialGradient(400,330,40,512,512,520);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1024,1024);
+  x.save();x.translate(512,512);
+  for(let i=0;i<900;i++){x.rotate(Math.PI*2/900);x.fillStyle=`rgba(255,255,255,${.035*Math.max(0,Math.sin(i/900*Math.PI*4))*Math.random()*2})`;x.fillRect(0,-500,2,500)}
+  x.restore();x.translate(512,512);
+  const ink=dialIx===1?'#1a0b05':'#fff';x.fillStyle=ink;
+  for(let i=0;i<240;i++){x.save();x.rotate(i/240*Math.PI*2);x.globalAlpha=i%4?.45:1;x.fillRect(-1.5,-490,3,i%4?12:26);x.restore()}
+  x.textAlign='center';x.font='800 58px Anybody, Arial Black, sans-serif';x.fillText('KESTRIN',0,-190);
+  x.font='500 28px Manrope, sans-serif';x.fillText('AUTOMATIC',0,215);x.fillText('NINE',0,252);
+  x.setTransform(1,0,0,1,0,0);tex.needsUpdate=true;
+}
+paint();document.fonts&&document.fonts.ready.then(paint);
+const dialMat=M({map:tex,metalness:.35,roughness:.42});
+add(Ldial,new T.CircleGeometry(1.97,128),dialMat,0,0,.1);
+add(Ldial,disc(1.97,.06),brass,0,0,.06);
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2,h=new T.Group();h.rotation.z=-a;Ldial.add(h);
+  for(const dx of i?[0]:[-.09,.09]){add(h,new T.BoxGeometry(.13,i%3?.27:.36,.07),polish,dx,1.55,.135);add(h,new T.BoxGeometry(.07,i%3?.2:.29,.03),lume,dx,1.55,.18)}}
+
+/* hands */
+function hand(len,w,z,mat,inlay){const g=new T.Group();g.position.z=z;Lhand.add(g);
+  const s=new T.Shape();s.moveTo(-w/2,-.28);s.lineTo(w/2,-.28);s.lineTo(w*.38,len-.12);s.lineTo(0,len);s.lineTo(-w*.38,len-.12);s.closePath();
+  add(g,new T.ExtrudeGeometry(s,{depth:.02,bevelEnabled:true,bevelSize:.008,bevelThickness:.012,bevelSegments:2}),mat);
+  if(inlay)add(g,new T.BoxGeometry(w*.42,len*.55,.015),lume,0,len*.55,.038);return g}
+const hH=hand(1.02,.17,.19,polish,1),hM=hand(1.58,.13,.24,polish,1),hS=hand(1.72,.04,.3,orange);
+add(hS,disc(.085,.05,32),orange,0,-.36,.01);add(Lhand,disc(.13,.2,40),polish,0,0,.25);add(Lhand,disc(.055,.24,24),orange,0,0,.25);
+
+/* movement */
+const ring=new T.Shape();ring.absarc(0,0,1.9,0,Math.PI*2);
+for(const[x,y,r]of[[-.72,.62,.56],[.75,.55,.42],[.45,-.78,.72],[-.88,-.55,.4]]){const h=new T.Path();h.absarc(x,y,r,0,Math.PI*2,true);ring.holes.push(h)}
+add(Lplate,new T.ExtrudeGeometry(ring,{depth:.08,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,curveSegments:64}),steel,0,0,-.09);
+for(let i=0;i<30;i++){const a=i*2.4,r=.18+1.55*Math.sqrt(i/30),x=Math.cos(a)*r,y=Math.sin(a)*r;
+  if(ring.holes.some(h=>{const c=h.curves[0];return Math.hypot(x-c.aX,y-c.aY)<c.xRadius+.09}))continue;
+  add(Lplate,disc(.06,.05,20),i%3?polish:ruby,x,y,-.12)}
+const gears=[];
+function gear(r,n,x,y,z,mat,speed){const s=new T.Shape(),d=Math.min(.09,r*.16);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,st=Math.PI*2/n;[[r-d,0],[r,.25],[r,.5],[r-d,.75]].forEach(([q,f],k)=>{const px=Math.cos(a+f*st)*q,py=Math.sin(a+f*st)*q;(i||k)?s.lineTo(px,py):s.moveTo(px,py)})}
+  s.closePath();
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2,h=new T.Path();h.absarc(0,0,r*.72,a+.14,a+Math.PI*.4-.14,false);h.absarc(0,0,r*.28,a+Math.PI*.4-.25,a+.25,true);s.holes.push(h)}
+  const g=new T.Group();g.position.set(x,y,z);Lgear.add(g);
+  add(g,new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false,curveSegments:16}),mat,0,0,-.025);
+  add(g,disc(r*.16,.11,24),polish);add(g,disc(r*.07,.14,16),ruby);gears.push([g,speed])}
+gear(.7,48,.45,-.78,-.11,brass,.35);gear(.42,30,-.3,-1.12,-.17,brass,-.6);gear(.5,36,.75,.55,-.13,brass,-.45);gear(.34,24,.1,.22,-.18,dark,.9);gear(.38,26,-.88,-.55,-.12,brass,.7);
+const bal=new T.Group();bal.position.set(-.72,.62,-.17);Lgear.add(bal);
+add(bal,new T.TorusGeometry(.5,.035,12,72),brass);
+for(let i=0;i<3;i++){const o=add(bal,new T.BoxGeometry(.98,.045,.03),brass);o.rotation.z=i*Math.PI/3}
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(bal,disc(.035,.08,12),polish,Math.cos(a)*.5,Math.sin(a)*.5,0)}
+const sp=[];for(let i=0;i<=360;i++){const a=i/360*Math.PI*14,r=.05+i/360*.3;sp.push(new T.Vector3(Math.cos(a)*r,Math.sin(a)*r,-.05))}
+add(bal,new T.TubeGeometry(new T.CatmullRomCurve3(sp),420,.008,5),dark);add(bal,disc(.07,.14,20),ruby);
+
+/* rotor and back */
+const rotor=new T.Group();rotor.position.z=-.27;Lrot.add(rotor);
+const rs=new T.Shape();rs.absarc(0,0,1.82,Math.PI,Math.PI*2,false);rs.absarc(0,0,1.25,Math.PI*2,Math.PI,true);rs.closePath();
+add(rotor,new T.ExtrudeGeometry(rs,{depth:.06,bevelEnabled:true,bevelSize:.025,bevelThickness:.02,curveSegments:72}),dark,0,0,-.03);
+add(rotor,new T.TorusGeometry(1.7,.022,8,90,Math.PI),orange,0,0,-.06).rotation.z=Math.PI;
+for(const a of[-.9,0,.9]){const o=add(rotor,new T.BoxGeometry(.11,1.3,.05),steel,Math.sin(a)*.65,-Math.cos(a)*.65,0);o.rotation.z=a}
+add(rotor,disc(.22,.1,40),polish);add(rotor,disc(.07,.14,20),ruby);
+add(Lback,lathe([[1.72,-.36],[2.0,-.34],[1.96,-.43],[1.75,-.46],[1.72,-.36]]),steel);
+add(Lback,disc(1.73,.03),glass,0,0,-.41);
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;add(Lback,disc(.055,.05,6),polish,Math.cos(a)*1.86,Math.sin(a)*1.86,-.45)}
+
+/* chapter keyframes: x,y in half screens, s = size, rotations, explode, night */
+const secs=[...document.querySelectorAll('main section')];
+const WIDE=[
+ {x:0,y:.04,s:.54,rx:-.22,ry:-.38,rz:.12,e:0,n:0,bg:'#1b35d8',ink:'#ffffff'},
+ {x:.42,y:-.04,s:1.05,rx:-.42,ry:-.52,rz:-.18,e:0,n:0,bg:'#e8481a',ink:'#ffffff'},
+ {x:0,y:.23,s:.40,rx:.12,ry:-1.22,rz:0,e:1,n:0,bg:'#e9edf2',ink:'#0d1230'},
+ {x:-.4,y:0,s:.92,rx:.18,ry:Math.PI+.28,rz:0,e:0,n:0,bg:'#171a26',ink:'#ffffff'},
+ {x:.38,y:0,s:.72,rx:-.12,ry:Math.PI*2-.22,rz:-.1,e:0,n:1,bg:'#010302',ink:'#c9ffdc'},
+ {x:.34,y:0,s:.64,rx:-.18,ry:Math.PI*2-.35,rz:.1,e:0,n:0,bg:'#1b35d8',ink:'#ffffff'}];
+const TALL=[{x:0,y:.14,s:.58},{x:.12,y:.34,s:.78},{x:0,y:.24,s:.38,rx:.5,ry:-1.0,rz:-.9},{x:0,y:.34,s:.70},{x:0,y:.34,s:.66},{x:0,y:.36,s:.56}];
+let W,H,tall,hw,hh,keys,anchors=[];
+function size(){
+  W=innerWidth;H=canvas.clientHeight||innerHeight;tall=W<=800;
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
+  hh=20*Math.tan(14*Math.PI/180);hw=hh*cam.aspect;
+  keys=WIDE.map((k,i)=>tall?{...k,...TALL[i]}:k);
+  anchors=secs.map(s=>s.id==='apart'?[s.offsetTop,s.offsetTop+s.offsetHeight-H]:[s.offsetTop+(s.offsetHeight-H)/2,s.offsetTop+(s.offsetHeight-H)/2]);
+}
+function fitWord(){const w=$('.word span');w.style.fontSize='100px';w.style.fontSize=Math.min(100*innerWidth*.94/w.offsetWidth,innerHeight*.34)+'px'}
+fitWord();document.fonts&&document.fonts.ready.then(()=>{fitWord();size()});addEventListener('resize',fitWord);
+size();addEventListener('resize',size);new ResizeObserver(size).observe(document.body);
+
+const smooth=t=>t*t*(3-2*t), C=new T.Color(), C2=new T.Color();
+function target(y){
+  let i=0;while(i<anchors.length-1&&y>anchors[i+1][0])i++;
+  const j=Math.min(i+1,keys.length-1),a=anchors[i][1],b=anchors[j][0];
+  const t=j===i||b<=a?0:smooth(Math.min(1,Math.max(0,(y-a)/(b-a))));
+  const A=keys[i],B=keys[j],o={};for(const k of['x','y','s','rx','ry','rz','e','n'])o[k]=A[k]+(B[k]-A[k])*t;
+  o.i=i;o.j=j;o.t=t;return o;
+}
+
+/* labels for the exploded view */
+const names=[[Lcry,'Sapphire crystal'],[Lbez,'Bezel'],[Lhand,'Hands'],[Ldial,'Dial'],[Lcase,'Case'],[Lplate,'Main plate'],[Lgear,'Gear train'],[Lrot,'Rotor'],[Lback,'Back']];
+const labels=names.map(([g,n],i)=>{const d=document.createElement('div');d.textContent=n;if(i%2)d.className='down';$('#labels').appendChild(d);return[d,g,i%2]});
+
+/* dial picker and drag */
+const sw=$('.swatches');
+DIALS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',d[1]);b.setAttribute('aria-label',d[0]+' dial');b.setAttribute('aria-pressed',!i);
+  b.onclick=()=>{dialIx=i;paint();$('#dialname').textContent=d[0];keys[5].bg=WIDE[5].bg=d[3];keys[5].ink=WIDE[5].ink=d[4];[...sw.children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i));spin+=Math.PI*2};sw.appendChild(b)});
+let spin=0,spinNow=0,drag=null,mx=0,my=0;
+$('#dials').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))drag=e.clientX});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('pointermove',e=>{if(drag!==null){spin+=(e.clientX-drag)*.01;drag=e.clientX}mx=e.clientX/W-.5;my=e.clientY/H-.5});
+
+const word=$('.word span'),header=$('header'),V=new T.Vector3();
+let cur=null,last=performance.now(),lastY=scrollY,rotV=2,rot=0,intro=reduce?0:1;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const y=scrollY,o=target(y),k=reduce?1:1-Math.exp(-dt*6.5);
+  if(!cur)cur={...o};
+  for(const p of['x','y','s','rx','ry','rz','e','n'])cur[p]+=(o[p]-cur[p])*k;
+  intro*=Math.exp(-dt*2.6);
+  if(o.i<4)spin+=(Math.round(spin/(Math.PI*2))*Math.PI*2-spin)*k;
+  spinNow+=(spin-spinNow)*k;
+  const time=now/1000,idle=reduce?0:1,e=cur.e;
+  const fit=Math.min(hh*2,hw*2*(tall?1.05:1))*cur.s/4.6;
+  watch.position.set(cur.x*hw,cur.y*hh+(idle*Math.sin(time*.9)*.07)*(1-e)-intro*3,0);
+  watch.scale.setScalar(fit*(1-intro*.25));
+  watch.rotation.set(cur.rx+(reduce?0:my*.18*(1-e)),cur.ry+(reduce?0:mx*.3*(1-e))+spinNow-intro*4,cur.rz);
+  for(const g of body.children)g.position.z=g.userData.off*e;
+  body.position.z=0;
+  strap.visible=e<.55;const so=1-Math.min(1,e/.5);
+  strap.scale.set(so,so<.001?.001:.55+.45*so,so);
+
+  const d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,sw8=reduce?Math.floor(s):Math.floor(s*8)/8;
+  const m=d.getMinutes()+s/60,hr=d.getHours()%12+m/60;
+  hS.rotation.z=-sw8/60*Math.PI*2;hM.rotation.z=-m/60*Math.PI*2;hH.rotation.z=-hr/12*Math.PI*2;
+  if(!reduce){
+    bal.rotation.z=Math.sin(time*Math.PI*8)*.9;
+    for(const[g,v]of gears)g.rotation.z=time*v;
+    rotV+=Math.min(14,Math.abs(y-lastY)*.05);rotV=.35+(rotV-.35)*Math.exp(-dt*1.6);rot+=rotV*dt;rotor.rotation.z=rot;
+  }
+  lastY=y;
+
+  const n=cur.n,lit=1-n*.93;
+  for(const mm of mats)mm.envMapIntensity=lit;
+  key.intensity=1.6*lit;lume.emissiveIntensity=n*1.5;lume.color.setScalar(.85-n*.6);dialMat.color.setScalar(1-n*.55);
+
+  const A=keys[o.i],B=keys[o.j];
+  C.set(A.bg).lerp(C2.set(B.bg),o.t);document.body.style.background='#'+C.getHexString();
+  header.style.color=(o.t<.5?A:B).ink;header.style.visibility=y>anchors[5][0]+H*.6?'hidden':'visible';
+  word.style.transform=`translate3d(0,${y*.35}px,0) scale(${1+y/H*.12})`;
+
+  watch.updateMatrixWorld(true);
+  const show=Math.max(0,(e-.8)/.2);
+  labels.forEach(([el,g,down],i)=>{
+    V.set(0,down?-2.5:2.5,0);g.localToWorld(V);V.project(cam);
+    el.style.opacity=show;el.style.left=((V.x+1)/2*W)+'px';el.style.top=((1-V.y)/2*H)+'px';
+    el.style.setProperty('--l',(i===5?70:i%4<2?22:54)+'px');el.style.visibility=show>0?'visible':'hidden';
+  });
+  if(y<anchors[5][0]+H)R.render(scene,cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
