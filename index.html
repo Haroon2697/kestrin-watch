@@ -47,11 +47,25 @@ p{margin:0;max-width:40ch}
 button:focus-visible,a:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
 #dials{touch-action:pan-y;cursor:grab;user-select:none}
 #dials:active{cursor:grabbing}
-footer{position:relative;z-index:2;background:#0b0d14;color:#fff;padding:12vh max(6vw,20px) 40px}
-dl{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;margin:40px 0 60px;max-width:900px}
-dt,dd{margin:0;padding:16px 0;border-top:1px solid #ffffff2e}
-dt{color:#9aa0b8}
-footer small{color:#9aa0b8;font-size:14px}
+#specs{color:#0d1230;display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;grid-template-rows:auto 1fr 1fr;column-gap:24px;justify-content:stretch;padding-block:96px 8vh}
+#specs h2{grid-column:1/-1;text-align:center;font-size:clamp(28px,3vw,48px);margin:0}
+.spec{align-self:center;border-top:1.5px solid #0d123033;padding-top:14px;min-width:0}
+.spec b{display:block;font:800 clamp(30px,5vw,80px)/1 var(--display);font-stretch:125%;letter-spacing:-.02em;margin-bottom:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.spec p{max-width:26ch}
+.spec.l{grid-column:1}.spec.r{grid-column:3;text-align:right}.spec.r p{margin-left:auto}
+.spec.t{grid-row:2}.spec.b{grid-row:3}
+#dim{position:fixed;z-index:2;left:0;top:0;height:14px;border:solid #0d1230;border-width:0 1.5px;pointer-events:none;opacity:0;color:#0d1230;font:700 14px var(--body);text-align:center}
+#dim::before{content:"";position:absolute;left:0;right:0;top:6px;border-top:1.5px solid}
+#dim span{position:absolute;left:0;right:0;top:18px}
+footer{position:relative;z-index:2;background:var(--dial,#1b35d8);color:var(--dialink,#fff);min-height:100vh;min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:14vh max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));overflow:hidden}
+.end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px;margin:auto}
+.end h2{font-size:clamp(36px,6vw,96px);margin:0;max-width:14ch}
+.end p{font-size:1.15em}
+.end .btn:hover{background:currentColor}
+.end .btn:hover span{color:var(--dial,#1b35d8)}
+.giant{font:900 100px/.82 var(--display);font-stretch:150%;letter-spacing:-.02em;white-space:nowrap;align-self:center;width:max-content}
+.giant i{display:inline-block;font-style:normal;will-change:transform}
+footer small{font-size:13px;text-align:center;opacity:.85}
 .wipe{position:fixed;inset:0;z-index:0;pointer-events:none;clip-path:circle(0 at 50% 50%)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{font:700 14px var(--body);color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:99px;padding:12px 20px;min-height:46px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .2s,color .2s,transform .3s cubic-bezier(.3,1.8,.5,1)}
@@ -71,8 +85,15 @@ canvas#gl.on{opacity:1}
  .right{align-items:flex-start}
  #apart{padding-bottom:0}
  section h1,section h2,section p,#clock{text-shadow:0 1px 14px #0006}
- #apart h2,#apart p{text-shadow:none}
+ #apart h2,#apart p,#specs h2,#specs p{text-shadow:none}
  #labels{display:none}
+ #specs{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;row-gap:18px;padding-block:80px 24px}
+ #specs h2{grid-row:1}
+ .spec.l{grid-column:1}.spec.r{grid-column:2}
+ .spec.t{grid-row:3}.spec.b{grid-row:4}
+ .spec{align-self:start}
+ .spec b{font-size:clamp(24px,8vw,44px)}
+ .spec p{font-size:13.5px;line-height:1.45}
  #heart{min-height:100svh}
 }
 </style>
@@ -120,16 +141,23 @@ canvas#gl.on{opacity:1}
   <div class="swatches" role="group" aria-label="Dial colour"></div>
   <div class="swatches straps" role="group" aria-label="Strap colour"></div>
 </div></section>
+<section id="specs">
+  <h2>The whole watch in four numbers</h2>
+  <div class="spec l t"><b>40 mm</b><p>Case width, in brushed steel with a polished bezel.</p></div>
+  <div class="spec r t"><b>11 mm</b><p>Thickness, so it slides under a shirt cuff.</p></div>
+  <div class="spec l b"><b>28,800</b><p>Beats an hour from the automatic movement.</p></div>
+  <div class="spec r b"><b>2</b><p>Sapphire windows, one over the dial and one over the movement.</p></div>
+</section>
 </main>
+<div id="dim" aria-hidden="true"><span>40 mm</span></div>
 
 <footer>
-  <h2>The details</h2>
-  <dl>
-    <dt>Case</dt><dd>40 mm brushed steel, 11 mm thick</dd>
-    <dt>Movement</dt><dd>Automatic, 28,800 beats an hour</dd>
-    <dt>Glass</dt><dd>Sapphire, front and back</dd>
-    <dt>Strap</dt><dd>Leather in black, tan or navy, with a steel buckle</dd>
-  </dl>
+  <div class="end">
+    <h2>It looks good on your time.</h2>
+    <p>You chose the <strong id="yours">cobalt dial on a black strap</strong>.</p>
+    <button type="button" class="btn" id="top"><span>Back to the top</span></button>
+  </div>
+  <div class="giant" aria-hidden="true">KESTRIN</div>
   <small>Kestrin is a concept product made for a design demonstration. It is not for sale.</small>
 </footer>
 
@@ -291,8 +319,9 @@ const WIDE=[
  {x:0,y:.17,s:.50,rx:.12,ry:-1.22,rz:0,e:1,n:0,st:0,bg:'#e9edf2',ink:'#0d1230'},
  {x:-.4,y:0,s:.92,rx:.18,ry:Math.PI+.28,rz:0,e:0,n:0,st:1,bg:'#171a26',ink:'#ffffff'},
  {x:.38,y:0,s:.72,rx:-.12,ry:Math.PI*2-.22,rz:-.1,e:0,n:1,st:1,bg:'#010302',ink:'#c9ffdc'},
- {x:.34,y:0,s:.64,rx:-.18,ry:Math.PI*2-.35,rz:.1,e:0,n:0,st:1,bg:'#1b35d8',ink:'#ffffff'}];
-const TALL=[{x:0,y:.14,s:.58},{x:.12,y:.34,s:.78},{x:0,y:.22,s:.44,rx:.5,ry:-1.0,rz:-.9},{x:0,y:.34,s:.70},{x:0,y:.34,s:.66},{x:0,y:.36,s:.56}];
+ {x:.34,y:0,s:.64,rx:-.18,ry:Math.PI*2-.35,rz:.1,e:0,n:0,st:1,bg:'#1b35d8',ink:'#ffffff'},
+ {x:0,y:-.11,s:.50,rx:0,ry:Math.PI*2,rz:0,e:0,n:0,st:0,bg:'#eef1f5',ink:'#0d1230'}];
+const TALL=[{x:0,y:.14,s:.58},{x:.12,y:.34,s:.78},{x:0,y:.22,s:.44,rx:.5,ry:-1.0,rz:-.9},{x:0,y:.34,s:.70},{x:0,y:.34,s:.66},{x:0,y:.36,s:.56},{x:0,y:.25,s:.55,rx:0,ry:Math.PI*2,rz:0}];
 /* pose of the assembled watch when the apart chapter pins; scrolling moves it to the exploded pose */
 const SHUT={wide:{s:.55,rx:-.12,ry:-.45,rz:0},tall:{s:.55,rx:.1,ry:-.4,rz:0}};
 let shutPose,W,H,tall,hw,hh,keys,anchors=[],dprCap=2;
@@ -308,7 +337,7 @@ function size(){
   shutPose={...SHUT[tall?'tall':'wide'],y:mid};shutPose.s=Math.min(shutPose.s,fitS*(tall?1.5:1.1));
   anchors=secs.map(s=>s.id==='apart'?[s.offsetTop,s.offsetTop+s.offsetHeight-H]:[s.offsetTop+(s.offsetHeight-H)/2,s.offsetTop+(s.offsetHeight-H)/2]);
 }
-function fitWord(){const w=$('.word span');w.style.fontSize='100px';w.style.fontSize=Math.min(100*innerWidth*.94/w.offsetWidth,innerHeight*.34)+'px'}
+function fitWord(){const g=$('.giant');g.style.fontSize='100px';g.style.fontSize=100*(document.documentElement.clientWidth-32)/g.offsetWidth+'px';const w=$('.word span');w.style.fontSize='100px';w.style.fontSize=Math.min(100*innerWidth*.94/w.offsetWidth,innerHeight*.34)+'px'}
 fitWord();document.fonts&&document.fonts.ready.then(()=>{fitWord();size()});addEventListener('resize',fitWord);
 size();addEventListener('resize',size);new ResizeObserver(size).observe(document.body);
 
@@ -338,7 +367,7 @@ const REACH=[1.96,2.2,.15,1.97,2.3,1.9,1.2,.2,2], partNames=[...document.querySe
 
 /* dial picker and drag */
 const sw=$('.swatches');
-function pick(i,quiet){const d=DIALS[i];dialIx=i;paint();$('#dialname').textContent=d[0];[...sw.children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i));save('dial',i);
+function pick(i,quiet){const d=DIALS[i];dialIx=i;paint();$('#dialname').textContent=d[0];describe();document.body.style.setProperty('--dial',d[3]);document.body.style.setProperty('--dialink',d[4]);[...sw.children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i));save('dial',i);
   const apply=()=>{keys[5].bg=WIDE[5].bg=d[3];keys[5].ink=WIDE[5].ink=d[4];$('#dials').style.color=d[4]};
   if(quiet||reduce){apply();return}
   spin+=Math.PI*2;const v=document.createElement('div');v.className='wipe';v.style.background=d[3];$('.wipe').after(v);
@@ -348,11 +377,12 @@ DIALS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b
 const STRAPS=[['Black',0x15161b,'#15161b'],['Tan',0x9a5626,'#9a5626'],['Navy',0x16254f,'#16254f']];
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},load=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
 let strapIx=0;const st=$('.straps');
-function setStrap(i){strapIx=i;leather.color.setHex(STRAPS[i][1]);[...st.children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i));save('strap',i)}
+function describe(){$('#yours').textContent=`${DIALS[dialIx][0].toLowerCase()} dial on a ${STRAPS[strapIx][0].toLowerCase()} strap`}
+function setStrap(i){strapIx=i;leather.color.setHex(STRAPS[i][1]);[...st.children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i));save('strap',i);describe()}
 STRAPS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',d[2]);b.setAttribute('aria-label',d[0]+' strap');b.onclick=()=>setStrap(i);st.appendChild(b)});
 setStrap(load('strap')%STRAPS.length);
 let spin=0,spinNow=0,drag=null,mx=0,my=0;
-addEventListener('keydown',e=>{if(scrollY>anchors[5][0]-H*.4&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();spin+=e.key==='ArrowLeft'?-.5:.5}});
+addEventListener('keydown',e=>{if(Math.abs(scrollY-anchors[5][0])<H*.6&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();spin+=e.key==='ArrowLeft'?-.5:.5}});
 
 /* slow motion and tick sound */
 let held=false,lag=0,phase=0,ac=null,soundOn=false,next=0,tock=0;
@@ -372,6 +402,9 @@ addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=
 addEventListener('pointermove',e=>{if(drag!==null){spin+=(e.clientX-drag)*.01;drag=e.clientX}mx=e.clientX/W-.5;my=e.clientY/H-.5});
 
 pick(load('dial')%DIALS.length,true);
+const dim=$('#dim'),foot=$('footer'),giant=$('.giant');
+giant.innerHTML=[...giant.textContent].map(c=>`<i>${c}</i>`).join('');const ends=[...giant.children];
+$('#top').onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 const word=$('.word span'),header=$('header'),wipe=$('.wipe'),V=new T.Vector3();
 word.innerHTML=[...word.textContent].map(c=>`<i>${c}</i>`).join('');const letters=[...word.children];fitWord();
 let wx=innerWidth/2,wy=innerHeight/2,slowFrames=0,frames=0,dpr=Math.min(devicePixelRatio||1,2);
@@ -418,11 +451,16 @@ function frame(now){
   document.body.style.background=A.bg;wipe.style.background=B.bg;
   wipe.style.clipPath=`circle(${(reduce?(o.t>.5?1:0):o.t)*Math.hypot(W,H)*1.05}px at ${wx}px ${wy}px)`;
   const R0=(reduce?(o.t>.5?1:0):o.t)*Math.hypot(W,H)*1.05;
-    for(const el of header.children){const bx=el.offsetLeft+el.offsetWidth/2,by=el.offsetTop+el.offsetHeight/2;el.style.color=(R0>Math.hypot(bx-wx,by-wy)?B:A).ink}header.style.visibility=y>anchors[5][0]+H*.6?'hidden':'visible';
+    for(const el of header.children){const bx=el.offsetLeft+el.offsetWidth/2,by=el.offsetTop+el.offsetHeight/2;el.style.color=(R0>Math.hypot(bx-wx,by-wy)?B:A).ink}header.style.visibility=y>anchors[anchors.length-1][0]+H*.6?'hidden':'visible';
   fade(y);
     if(y<H*1.5){word.style.opacity=1-Math.min(1,y/(H*.4));word.style.transform=`translate3d(0,${y*.35}px,0)`;const q=reduce?0:Math.min(1,y/H);letters.forEach((l,i)=>{const c=i-(letters.length-1)/2;l.style.transform=`translate3d(${c*q*q*W*.09}px,${Math.abs(c)*q*-30}px,0) rotate(${c*q*5}deg)`})}
 
   watch.updateMatrixWorld(true);
+  { const near=Math.max(0,1-Math.abs(y-anchors[6][0])/(H*.2));dim.style.opacity=near;
+    if(near){V.set(-2.27,0,0);Lcase.localToWorld(V);V.project(cam);const x1=(V.x+1)/2*W;V.set(2.27,0,0);Lcase.localToWorld(V);V.project(cam);const x2=(V.x+1)/2*W;
+      V.set(0,-2.95,0);Lcase.localToWorld(V);V.project(cam);dim.style.transform=`translate3d(${x1}px,${(1-V.y)/2*H+10}px,0)`;dim.style.width=(x2-x1)+'px'} }
+  { const q=reduce?0:Math.min(1,Math.max(0,(foot.getBoundingClientRect().bottom-H)/(H*.8)));
+    ends.forEach((l,i)=>{const c=i-(ends.length-1)/2;l.style.transform=`translate3d(${c*q*W*.07}px,${q*(40+Math.abs(c)*45)}px,0) rotate(${c*q*9}deg)`}) }
   const pts=labels.map(([el,g,down],i)=>{V.set(0,(down?-1:1)*REACH[i],0);g.localToWorld(V);V.project(cam);return[(V.x+1)/2*W,(1-V.y)/2*H]});
   V.set(0,2.95,0);Lcase.localToWorld(V);V.project(cam);const top=(1-V.y)/2*H-24;
   V.set(0,-2.95,0);Lcase.localToWorld(V);V.project(cam);const bottom=(1-V.y)/2*H+24;
@@ -433,7 +471,7 @@ function frame(now){
     el.style.setProperty('--l',Math.max(12,down?bottom-py:py-top)+'px');el.style.visibility=show>0?'visible':'hidden';
     partNames[i].style.opacity=e>.08+i*.085?1:.35;
   });
-  if(y<anchors[5][0]+H){R.render(scene,cam);canvas.classList.add('on')}
+  if(y<anchors[anchors.length-1][0]+H){R.render(scene,cam);canvas.classList.add('on')}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
